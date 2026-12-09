@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
-namespace Automapper.Items
+namespace AutoMapper.Items
 {
     internal class Enumerator
     {

@@ -1,11 +1,11 @@
-﻿using Automapper.Items;
+using AutoMapper.Items;
 using Beatmap.Base;
 using Beatmap.Helper;
 using System.Collections.Generic;
-using static Automapper.Items.Enumerator;
-using static Automapper.Items.Helper;
+using static AutoMapper.Items.Enumerator;
+using static AutoMapper.Items.Helper;
 
-namespace Automapper.Methods
+namespace AutoMapper.Methods
 {
     internal class NoteGenerator
     {

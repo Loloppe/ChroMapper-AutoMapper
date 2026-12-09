@@ -1,4 +1,4 @@
-﻿namespace Automapper.Items
+namespace AutoMapper.Items
 {
     static class Options
     {

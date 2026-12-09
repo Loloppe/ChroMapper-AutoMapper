@@ -1,15 +1,15 @@
-﻿using Automapper.Items;
+using AutoMapper.Items;
 using Beatmap.Base;
 using Beatmap.Helper;
 using SimpleJSON;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using static Automapper.Items.Enumerator;
+using static AutoMapper.Items.Enumerator;
 using Color = UnityEngine.Color;
-using Options = Automapper.Items.Options.Light;
+using Options = AutoMapper.Items.Options.Light;
 
-namespace Automapper.Methods
+namespace AutoMapper.Methods
 {
     internal static class Light
     {
@@ -72,7 +72,9 @@ namespace Automapper.Methods
             var colors = new List<(float beat, Color color)>();
             if(Options.Chroma)
             {
-                var results = Onset.GetOnsets("song.ogg", BeatSaberSongContainer.Instance.Info.BeatsPerMinute);
+                // AutoMapper: samples come from ChroMapper's loaded AudioClip instead of a hard-coded "song.ogg".
+                var audio = AutoMapper.Core.SongAudio.GetMono();
+                var results = Onset.GetOnsets(audio.Samples, audio.SampleRate, BeatSaberSongContainer.Instance.Info.BeatsPerMinute);
                 
                 foreach(var result in results)
                 {

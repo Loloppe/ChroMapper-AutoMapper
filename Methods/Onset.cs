@@ -1,37 +1,29 @@
-﻿using Automapper.Items;
-using Automapper.Onset;
+using AutoMapper.Items;
+using AutoMapper.Onset;
 using Beatmap.Base;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using UnityEngine;
 
-namespace Automapper.Methods
+namespace AutoMapper.Methods
 {
     internal class Onset
     {
         static public AudioAnalysis audioAnalysis = new AudioAnalysis();
 
-        static public List<(float, float)> GetOnsets(string audioPath, float bpm)
+        static public List<(float, float)> GetOnsets(float[] monoSamples, int sampleRate, float bpm)
         {
             var results = new List<(float beat, float onset)>();
 
             try
             {
-                AnalyseSong(audioPath, 0);
+                AnalyseSong(monoSamples, sampleRate, 0);
                 var onsets = audioAnalysis.GetOnsets().ToList();
 
                 int number = 0;
-                double offset;
-                if (Path.GetExtension(audioPath) == ".mp3")
-                {
-                    offset = 0.125;
-                }
-                else
-                {
-                    offset = 0.05;
-                }
+                // Original: 0.125 for .mp3, else 0.05. ChroMapper songs are .ogg/.egg, so the original always used 0.05.
+                double offset = 0.05;
                 double milisec = audioAnalysis.GetTimePerSample();
 
                 foreach (var onset in onsets)
@@ -47,7 +39,7 @@ namespace Automapper.Methods
             }
             catch (Exception e)
             {
-                Debug.Log(e.Message);
+                Debug.LogError("[AutoMapper] Onset analysis failed: " + e);
             }
             finally
             {
@@ -57,51 +49,74 @@ namespace Automapper.Methods
             return results;
         }
 
-        static public List<BaseNote> GetMap(string audioPath, float bpm)
+        /// <summary>
+        /// Original 1:1 audio-to-map path (Loloppe 1.1.14): onsets of the whole song -> timings -> NoteGenerator.
+        /// Returned note times are in song-BPM beats (the caller converts them to JsonTime for BPM changes).
+        /// </summary>
+        static public List<BaseNote> GetMap(float[] monoSamples, int sampleRate, float bpm)
         {
-            // New list of notes and chain, will be filled via PatternCreator.cs
-            List<BaseNote> notes = new List<BaseNote>();
-            List<float> timings = new List<float>();
+            return GetMapFromOnsets(GetMapOnsets(monoSamples, sampleRate, bpm), bpm);
+        }
 
-            double offset;
-            if (Path.GetExtension(audioPath) == ".mp3")
-            {
-                offset = 0.125;
-            }
-            else
-            {
-                offset = 0.05;
-            }
+        /// <summary>Original onset list used by GetMap (song-BPM beats, strength normalized min..max).</summary>
+        static public List<(double beat, float onset)> GetMapOnsets(float[] monoSamples, int sampleRate, float bpm)
+        {
+            var onsets = new List<(double beat, float onset)>();
+
+            // Original: 0.125 for .mp3, else 0.05. ChroMapper songs are .ogg/.egg, so the original always used 0.05.
+            double offset = 0.05;
 
             try
             {
                 // 0 = Average between 0 and Max. 1 = Average between Min and Max
                 // indistinguishableRange = Modify the number of set of samples to ignore after an onset
-                AnalyseSong(audioPath, 1);
-
-                // List with all the onsets (even the one that we don't want)
-                List<float> onsets = audioAnalysis.GetOnsets().ToList();
-
-                
-                int number = 0;
-                double lastBeat = -1;
-                double lastOnset = -1;
-
-
-                bool wasDouble = false;
+                AnalyseSong(monoSamples, sampleRate, 1);
 
                 // Convert SampleSize and SampleRate into time
                 double milisec = audioAnalysis.GetTimePerSample();
-
-                foreach (float onset in onsets)
+                int number = 0;
+                foreach (float onset in audioAnalysis.GetOnsets())
                 {
                     number++;
-                    // If it match, get timing and create a new note with it
                     if (onset >= 0.01)
                     {
                         double time = number * milisec; // Get the time for the current onset
-                        double beat = (time * bpm / 60) - offset; // Convert the time into beat
+                        onsets.Add(((time * bpm / 60) - offset, onset)); // Convert the time into beat
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[AutoMapper] Onset analysis failed: " + e);
+                return new List<(double beat, float onset)>();
+            }
+            finally
+            {
+                audioAnalysis.DisposeAudioAnalysis();
+            }
 
+            return onsets;
+        }
+
+        /// <summary>
+        /// The original timing selection (Max Speed, Double Threshold, Max Double Speed) followed by the original
+        /// NoteGenerator. Shared by the Original and the Enhanced audio analysis.
+        /// </summary>
+        /// <param name="onsets">Onsets in song-BPM beats with a strength of 0..1, sorted by beat.</param>
+        static public List<BaseNote> GetMapFromOnsets(List<(double beat, float onset)> onsets, float bpm)
+        {
+            List<float> timings = new List<float>();
+            double lastBeat = -1;
+            double lastOnset = -1;
+            bool wasDouble = false;
+
+            try
+            {
+                foreach (var (beat, onset) in onsets)
+                {
+                    // If it match, get timing and create a new note with it
+                    if (onset >= 0.01)
+                    {
                         if (beat - lastBeat >= Options.Mapper.MaxSpeed)
                         {
                             // Add a new timing
@@ -158,26 +173,23 @@ namespace Automapper.Methods
                         i--;
                     }
                 }
+
+                if (timings.Count == 0) return new List<BaseNote>();
+
                 // Method to generate the map pattern
-                notes = NoteGenerator.AutoMapper(timings, bpm, 1, null, null);
-                
+                return NoteGenerator.AutoMapper(timings, bpm, 1, null, null);
             }
             catch (Exception e)
             {
-                Debug.Log(e.Message);
+                Debug.LogError("[AutoMapper] Note generation failed: " + e);
+                return new List<BaseNote>();
             }
-            finally
-            {
-                audioAnalysis.DisposeAudioAnalysis();
-            }
-
-            return notes;
         }
 
-        static void AnalyseSong(string filePath, int type)
+        static void AnalyseSong(float[] monoSamples, int sampleRate, int type)
         {
-            // Load the audio file from the given file path
-            audioAnalysis.LoadAudioFromFile(filePath);
+            // Load the audio data (provided by ChroMapper's loaded AudioClip)
+            audioAnalysis.LoadAudioFromSamples(monoSamples, sampleRate);
             // Find the onsets
             audioAnalysis.DetectOnsets(Options.Mapper.OnsetSensitivity, Options.Mapper.IndistinguishableRange);
             // Normalize the intensity of the onsets

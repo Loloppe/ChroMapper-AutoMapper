@@ -2,10 +2,10 @@ using Beatmap.Base;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using static Automapper.Items.Enumerator;
-using static Automapper.Items.Utils;
+using static AutoMapper.Items.Enumerator;
+using static AutoMapper.Items.Utils;
 
-namespace Automapper.Items
+namespace AutoMapper.Items
 {
     internal class Helper
     {
