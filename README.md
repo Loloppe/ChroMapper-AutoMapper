@@ -1,55 +1,132 @@
 # AutoMapper
 
-## ChroMapper plugin
+## ChroMapper Plugin
 
-Completely new automapper, audio to onsets and light generation algorithm.
+Automatic audio, map and lighting generation for Beat Saber.
 
-### How to use
+[![Release](https://img.shields.io/github/v/release/zhHighwayRacer03/ChroMapper-AutoMapper)](https://github.com/zhHighwayRacer03/ChroMapper-AutoMapper/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/zhHighwayRacer03/ChroMapper-AutoMapper/total)](https://github.com/zhHighwayRacer03/ChroMapper-AutoMapper/releases)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![ChroMapper](https://img.shields.io/badge/ChroMapper-v0.14.1000-blue)](https://github.com/Caeden117/ChroMapper)
 
-Press Tab while mapping, an AutoMapper text icon should appear on the menu on the right side of the screen.  
-Clicking that icon will open the AutoMapper menu.  
-Pressing the Audio button will generate the map based on the audio file.  
-Pressing the Map button will remap the existing notes, or the selected notes.  
-Pressing the Light button will generate lights based on the existing notes, or the selected notes.
+## Download
 
-### Features
+**[Download AutoMapper - Latest Release](https://github.com/zhHighwayRacer03/ChroMapper-AutoMapper/releases/latest)**
 
--   Lightshow Generator (based on note timings)
--   Map Generator from Notes
--   Map Generator from Audio
--   Generate note in a specific audio range
--   Generate note as timing only
--   Note selection for each algorithm
+Built and tested for ChroMapper v0.14.1000 (Dev branch) on Windows.
 
-### Options
+## Installation
 
-**Audio**:
-0.01 is the default value for an onset (note) to be placed by the algorithm
--   Max Speed : The minimum distance between two note generated.
--   Double Threshold : The onset value need to be above this value to generate a double note on same beat.
--   Max double speed : Remove double also known as gallops if there is a singular note too close to the double (in beat).
--   Onset Sensitivity : Threshold Multiplier for the average of an onset. If the onset is above that average, the onset is kept.
--   Indistinguishable Range : Value divided by to find the "Number of set of samples to ignore after an onset". Setting it higher will reduce that immunity period.
--   Audio Range : Min and Max value (in beat) where notes will be generated.
+1. Close ChroMapper.
+2. Download AutoMapper.dll from the latest release.
+3. Remove or back up any previous AutoMapper DLL outside the Plugins folder.
+4. Copy AutoMapper.dll into the ChroMapper Plugins folder.
+5. Restart ChroMapper.
 
-**Map** :
--   Bottom Row Only : All the notes are generated bottom row.
--   Up and Down Only : All the notes are either down or up cut direction (still flow).
--   Randomize Line : Randomise the line index of each note.
--   Fused Double Only : Make double notes the same line and layer.
--   Timing Only : Only dot notes, all aligned bottom left.
--   Wrist Limiter : When enabled, remove extreme wrist rotation.
+Keep LICENSES.txt with the downloaded plugin.
 
-**Light**:
--   Speed : Color will switch value every x (beat).
--   Offset : Add an offset from first note for the color switch (in beat).
--   Boost : Boost will turn on/off every x (beat).
--   Use Chroma : Generate Chroma lights based on Onsets detection.
--   Ignore Bombs : Skip bombs while generating lights.
--   Nerf Strobes : Reduce fast color swap, remove fast strobe spam, etc.
--   Use Boost Events : Apply Boosts events every 8 beats (on/off)
+## How to use
 
-### Credits
+Open a map and select AutoMapper from the extension toolbar.
 
-[Lolighter](https://github.com/Loloppe/Lolighter) by [Loloppe](https://github.com/Loloppe)
-[ChroMapper-Lolighter](https://github.com/KivalEvan/ChroMapper-Lolighter) by [Kival Evan](https://github.com/KivalEvan/)
+- **Audio:** Generate notes based on the song's audio.
+- **Map:** Remap existing notes using the selected mapping settings.
+- **Light:** Generate lighting based on existing notes.
+
+Press the selected generation button again within 8 seconds to confirm.
+
+## Features
+
+### Audio
+
+- Original and enhanced audio analysis.
+- Adjustable minimum volume and onset strength.
+- Adjustable timing offset.
+- Audio range selection.
+- Beat-grid snapping and BPM-change handling.
+
+### Mapping
+
+- Improved generator (default): rhythm from the song's onsets, density per difficulty (BSMG ranges or a target NPS),
+  accent-based doubles, crossover prevention, vision-block avoidance and alternating parity.
+- Optional dots, arcs, chains and walls.
+- Wall Placement (V3):
+  - Outside Grid: decorative walls outside the playable grid (default).
+  - Inside Grid: single-lane obstacles with conservative clearance checks.
+  - Mixed: combines inside and outside walls.
+- Adaptive inside-wall duration and rhythmic placement.
+- Dot note counts and inside/outside wall statistics.
+- NJS / offset for a BSMG jump distance; note count in the difficulty's info text.
+- Check Map: crossovers, doubles, parity, vision blocks, NPS, JD and wall checks (also `Tools/check-map.py`).
+- Wall checks report invalid walls, note conflicts, potential arc/chain conflicts,
+  opposing wall combinations and clearance warnings.
+- Structural arc and chain attachment checks in the editor and Python checker.
+- Generated attachments are validated before placement.
+- Existing attachments crossing a replacement boundary are protected.
+- Improved full-map and section remapping with rhythm preservation checks.
+- Original 1.1.14 note generator remains available with updated object replacement safety.
+- Automatic note generation.
+- Remapping of existing notes.
+- Configurable mapping settings.
+- Optional preservation of walls outside the selected range.
+- Map statistics.
+
+### Lighting
+
+- V2 Basic lighting.
+- V3 GLS color lighting.
+- Automatic environment detection.
+- Smooth GLS color transitions.
+- Dynamic brightness.
+- Optional boost events.
+- Lighting statistics.
+
+### User Interface
+
+- Resizable, movable and scrollable window.
+- Support for 15 language variants, including Improved generator controls, tooltips, status messages, map and wall checks, and statistics.
+- Automatic editor language detection.
+- English technical check logs, independent of the selected editor language.
+- Persistent settings and window dimensions.
+- Reset settings and window controls.
+- Independent window visibility when pressing TAB.
+
+## Known limitations
+
+- Native undo and redo are not supported.
+- This is a beta release intended for ChroMapper Dev.
+- Full regression testing of GLS and partial Audio ranges is pending.
+- Attachment warnings use conservative endpoint matching and may flag intentionally unbound arcs.
+- Exact output equivalence with upstream 1.1.14 has not been established.
+- GLS rotation, translation and Float-FX are not implemented.
+- Compatibility with other ChroMapper versions and the Stable branch has not yet been verified.
+- Generated maps require manual review and playtesting.
+- New localization entries have been structurally validated across all 15 language variants. German has been tested in the editor; complete runtime and linguistic verification of every variant is pending.
+- Inside walls require a full-song Audio generation run.
+- Wall checks use conservative standard-grid geometry and a 0.5-second clearance heuristic.
+- Custom coordinates, animations and exact curved arc trajectories are not fully covered.
+- Zero checker warnings do not guarantee playability or full BSMG compliance.
+
+**Always back up your map before generating or replacing objects.**
+
+## Documentation
+
+- [Changelog](Documentation/CHANGELOG.md)
+- [Test report](Documentation/TEST-0.4.0.md)
+- [Test plan](Documentation/TESTPLAN.md)
+- [Building from source](Documentation/BUILD.md)
+- [Credits](Documentation/CREDITS.md)
+- [Upstream review guide](Documentation/UPSTREAM-PORT.md)
+- [Report a bug or request a feature](https://github.com/zhHighwayRacer03/ChroMapper-AutoMapper/issues)
+
+## Credits and License
+
+Based on the original [AutoMapper by Loloppe](https://github.com/Loloppe/ChroMapper-AutoMapper).
+
+Onset detection by Anthony Lee (Teh-Lemon).
+FFT code by Chris Lomont.
+
+Independently maintained by zhHighwayRacer03.
+
+Licensed under the [MIT License](LICENSE).
+See [LICENSES.txt](LICENSES.txt) for copyright and third-party license notices.

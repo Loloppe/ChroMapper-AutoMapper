@@ -1,10 +1,10 @@
-﻿using Beatmap.Base;
+using Beatmap.Base;
 using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
-using static Automapper.Items.Enumerator;
+using static AutoMapper.Items.Enumerator;
 
-namespace Automapper.Items
+namespace AutoMapper.Items
 {
     static class Utils
     {
