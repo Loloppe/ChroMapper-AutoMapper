@@ -408,10 +408,55 @@ namespace AutoMapper.UI
             }, "Moves generated notes onto the editor's beat grid (respects BPM changes). Off = original behaviour.");
             Toggle("Keep Walls Outside Range", S.KeepWallsOutsideRange, v => S.KeepWallsOutsideRange = v,
                 "Map button: only remove walls inside the regenerated range.\nOff = original behaviour (removes every wall of the map).");
+
+            Header("Generator");
+            Dropdown("Generator", AutoMapperSettings.Generators, S.Generator, i =>
+            {
+                S.Generator = i;
+                Changed();
+                Build();
+            }, "Original: note generator of AutoMapper 1.1.14 (Audio / Map buttons).\nImproved: rhythm from the song's onsets, density per difficulty, "
+               + "doubles only on loud or accented sounds, no crossovers or vision blocks, BSMG rules.");
+            if (S.Generator == 1)
+            {
+                Dropdown("Difficulty", AutoMapperSettings.TargetDifficulties, S.TargetDifficulty, i =>
+                {
+                    S.TargetDifficulty = i;
+                    Changed();
+                }, "Rules and density used for generation. 'From open difficulty' uses the difficulty open in the editor.");
+                Numeric("Target NPS (0 = Auto)", () => S.TargetNps, v => S.TargetNps = Mathf.Clamp(v, 0f, 16f),
+                    "Average notes per second. 0 = automatic: inside the BSMG range of the difficulty, calm songs thinner, busy songs denser.\n"
+                    + "BSMG: Easy 0.8-2.3, Normal 1.1-3.4, Hard 1.7-5.2, Expert 2.4-7.8, Expert+ 3.2-10.7. Notes are only placed on audible onsets, "
+                    + "so a song with few sounds can stay below the target.");
+                Numeric("Double Amount (x)", () => S.DoubleAmount, v => S.DoubleAmount = Mathf.Clamp(v, 0f, 3f),
+                    "Multiplier of the difficulty's double share (Hard ~18 %, Expert ~22 % of the notes). 0 = no doubles. "
+                    + "Doubles always go to the loudest / most accented sounds, the same sound gets the same weight.");
+                Numeric("Max Horizontal (%)", () => S.HorizontalPercent, v => S.HorizontalPercent = Mathf.Clamp(v, 0f, 30f),
+                    "Maximum share of left/right swings. Forehand swings go inward, backhand swings outward (never palm-out).");
+                Toggle("Dots", S.UseDots, v => S.UseDots = v, "Dot notes for weak, unaccented sounds.");
+                Toggle("Arcs", S.UseArcs, v => S.UseArcs = v, "Arcs between two swings of one hand over a sustained sound (held notes, vocals). V3 maps only.");
+                Toggle("Chains", S.UseChains, v => S.UseChains = v, "Chains for short, fast after-hits (Hard: 2 segments, Expert: 3, Expert+: 4). V3 maps only.");
+                Toggle("Walls", S.UseWalls, v => S.UseWalls = v,
+                    "Generate walls in high-energy sections. V3 maps only.");
+                Dropdown("Wall Placement", AutoMapperSettings.WallPlacements, S.WallPlacement, i =>
+                {
+                    S.WallPlacement = i;
+                    Changed();
+                }, "Outside Grid: decorative side walls.\nInside Grid: single-lane obstacles where sufficient clearance exists.\nMixed: combines both modes. Inside walls require a full-song Audio run.");
+                Toggle("Set NJS / Offset (BSMG JD)", S.SetNjsOffset, v => S.SetNjsOffset = v,
+                    "After generating: set NJS and offset of the open difficulty so the jump distance is inside the BSMG range "
+                    + "(Hard 23-30 m, Expert 21-27 m ...). Written to Info.dat when you save the map.");
+                Toggle("Update Info Text", S.WriteInfoText, v => S.WriteInfoText = v,
+                    "After generating: write the real note count (and NJS / JD) into this difficulty's information lines. "
+                    + "Other lines, difficulties and characteristics are not touched.");
+                Info("Improved generator: Max Speed, Max Double Speed, Double Threshold and the Map Settings toggles above only apply to the Original generator.");
+            }
             Info("Press the same button again within 8 seconds. Existing objects may be replaced. Undo is not supported.");
 
             Header("Statistics");
             Button("Refresh Statistics", RefreshStatistics, "Read-only statistics of the current difficulty.");
+            Button("Check Map", OnCheck, "Quality check of the open difficulty: crossovers, doubles, parity, vision blocks, "
+                + "NPS and JD against the BSMG ranges. The result is also appended to Plugins\\AutoMapper\\check-log.txt.");
             statsText = CreateText(content, "Press 'Refresh Statistics'.", 11f, TextAlignmentOptions.TopLeft);
             statsText.enableAutoSizing = false;
             statsText.textWrappingMode = TextWrappingModes.Normal;
@@ -642,12 +687,28 @@ namespace AutoMapper.UI
 
         private void RefreshStatistics() => RefreshStatistics(true);
 
+        private void OnCheck()
+        {
+            if (statsText == null) return;
+            try
+            {
+                statsText.text = MapStatistics.Build() + ("\n\n<b>" + Loc.T("Check") + "</b>\n") + MapStatistics.BuildCheck(true);
+                SetStatus("Check done (also written to check-log.txt).");
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"{Plugin.LogPrefix}Check failed: {e}");
+                SetStatus("Check failed - see the ChroMapper log.");
+            }
+        }
+
         private void RefreshStatistics(bool updateStatus)
         {
             if (statsText == null) return;
             try
             {
                 statsText.text = MapStatistics.Build();
+                if (!updateStatus && S.Generator == 1) statsText.text += ("\n\n<b>" + Loc.T("Check") + "</b>\n") + MapStatistics.BuildCheck(false);
                 if (updateStatus) SetStatus("Statistics updated.");
             }
             catch (Exception e)

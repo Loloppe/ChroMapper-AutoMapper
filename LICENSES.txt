@@ -1,4 +1,4 @@
-AutoMapper v0.3.5-beta
+AutoMapper v0.4.0-beta
 Third-party licenses and copyright notices
 
 MIT License

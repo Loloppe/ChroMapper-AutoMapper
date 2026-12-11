@@ -11,7 +11,7 @@ namespace AutoMapper.Core
     [Serializable]
     public class AutoMapperSettings
     {
-        public int SettingsVersion = 3;
+        public int SettingsVersion = 5;
 
         // ---- Original: Light
         public float LightColorSwap = 4.0f;       // "Speed"
@@ -50,6 +50,24 @@ namespace AutoMapper.Core
         public int AudioMode = 1;                 // 0 = Original, 1 = Enhanced
         public int SnapIndex = 3;                 // index into SnapOptions (1/4)
         public bool KeepWallsOutsideRange = true; // Map button: original deleted every wall of the map
+
+        // ---- Generator (0.4): improved pattern engine, see Methods/FlowEngine.cs
+        public int Generator = 1;                 // 0 = Original (1.1.14), 1 = Improved
+        public int TargetDifficulty = 0;          // 0 = from the open difficulty, 1..5 = Easy..Expert+
+        public float TargetNps = 0f;              // 0 = automatic (BSMG range of the difficulty, shaped by the song)
+        public float DoubleAmount = 1f;           // multiplier of the difficulty's double share (0 = no doubles)
+        public float HorizontalPercent = 6f;      // maximum share of horizontal swings
+        public bool UseDots = true;
+        public bool UseArcs = true;
+        public bool UseChains = true;
+        public bool UseWalls = true;
+        public int WallPlacement = 0;
+        internal static readonly string[] WallPlacements =
+            { "Outside Grid", "Inside Grid", "Mixed" };
+        public bool SetNjsOffset = true;          // NJS + offset so the JD is inside the BSMG range
+        public bool WriteInfoText = true;         // note count / NJS / JD lines in this difficulty's _information
+        internal static readonly string[] Generators = { "Original (1.1.14)", "Improved" };
+        internal static readonly string[] TargetDifficulties = { "From open difficulty", "Easy", "Normal", "Hard", "Expert", "Expert+" };
 
         // ---- Window (stored here instead of PlayerPrefs: PlayerPrefs are shared with ChroMapper Stable)
         public bool HasWindowPosition;

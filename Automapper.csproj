@@ -12,9 +12,9 @@
     <RootNamespace>AutoMapper</RootNamespace>
     <LangVersion>9.0</LangVersion>
     <Nullable>disable</Nullable>
-    <Version>0.3.5-beta</Version>
-    <AssemblyVersion>0.3.5.0</AssemblyVersion>
-    <FileVersion>0.3.5.0</FileVersion>
+    <Version>0.4.0-beta</Version>
+    <AssemblyVersion>0.4.0.0</AssemblyVersion>
+    <FileVersion>0.4.0.0</FileVersion>
     <Product>AutoMapper</Product>
     <Description>Audio-driven Beat Saber map generator for ChroMapper Dev.</Description>
     <IsPackable>false</IsPackable>

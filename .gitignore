@@ -21,3 +21,7 @@ References/
 .env
 *.log
 settings.json
+
+# Python cache
+__pycache__/
+*.pyc

@@ -33,7 +33,7 @@ namespace AutoMapper
     [Plugin("AutoMapper")]
     public class Plugin
     {
-        internal const string Version = "0.3.5-beta";
+        internal const string Version = "0.4.0-beta";
         internal const string LogPrefix = "[AutoMapper] ";
 
         // Scene name of the map editor. Matching by name is more robust than a fixed build index.

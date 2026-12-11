@@ -47,6 +47,24 @@ Press the selected generation button again within 8 seconds to confirm.
 
 ### Mapping
 
+- Improved generator (default): rhythm from the song's onsets, density per difficulty (BSMG ranges or a target NPS),
+  accent-based doubles, crossover prevention, vision-block avoidance and alternating parity.
+- Optional dots, arcs, chains and walls.
+- Wall Placement (V3):
+  - Outside Grid: decorative walls outside the playable grid (default).
+  - Inside Grid: single-lane obstacles with conservative clearance checks.
+  - Mixed: combines inside and outside walls.
+- Adaptive inside-wall duration and rhythmic placement.
+- Dot note counts and inside/outside wall statistics.
+- NJS / offset for a BSMG jump distance; note count in the difficulty's info text.
+- Check Map: crossovers, doubles, parity, vision blocks, NPS, JD and wall checks (also `Tools/check-map.py`).
+- Wall checks report invalid walls, note conflicts, potential arc/chain conflicts,
+  opposing wall combinations and clearance warnings.
+- Structural arc and chain attachment checks in the editor and Python checker.
+- Generated attachments are validated before placement.
+- Existing attachments crossing a replacement boundary are protected.
+- Improved full-map and section remapping with rhythm preservation checks.
+- Original 1.1.14 note generator remains available with updated object replacement safety.
 - Automatic note generation.
 - Remapping of existing notes.
 - Configurable mapping settings.
@@ -66,8 +84,9 @@ Press the selected generation button again within 8 seconds to confirm.
 ### User Interface
 
 - Resizable, movable and scrollable window.
-- Support for 15 languages.
+- Support for 15 language variants, including Improved generator controls, tooltips, status messages, map and wall checks, and statistics.
 - Automatic editor language detection.
+- English technical check logs, independent of the selected editor language.
 - Persistent settings and window dimensions.
 - Reset settings and window controls.
 - Independent window visibility when pressing TAB.
@@ -75,15 +94,26 @@ Press the selected generation button again within 8 seconds to confirm.
 ## Known limitations
 
 - Native undo and redo are not supported.
+- This is a beta release intended for ChroMapper Dev.
+- Full regression testing of GLS and partial Audio ranges is pending.
+- Attachment warnings use conservative endpoint matching and may flag intentionally unbound arcs.
+- Exact output equivalence with upstream 1.1.14 has not been established.
 - GLS rotation, translation and Float-FX are not implemented.
 - Compatibility with other ChroMapper versions and the Stable branch has not yet been verified.
 - Generated maps require manual review and playtesting.
+- New localization entries have been structurally validated across all 15 language variants. German has been tested in the editor; complete runtime and linguistic verification of every variant is pending.
+- Inside walls require a full-song Audio generation run.
+- Wall checks use conservative standard-grid geometry and a 0.5-second clearance heuristic.
+- Custom coordinates, animations and exact curved arc trajectories are not fully covered.
+- Zero checker warnings do not guarantee playability or full BSMG compliance.
 
 **Always back up your map before generating or replacing objects.**
 
 ## Documentation
 
 - [Changelog](Documentation/CHANGELOG.md)
+- [Test report](Documentation/TEST-0.4.0.md)
+- [Test plan](Documentation/TESTPLAN.md)
 - [Building from source](Documentation/BUILD.md)
 - [Credits](Documentation/CREDITS.md)
 - [Upstream review guide](Documentation/UPSTREAM-PORT.md)
